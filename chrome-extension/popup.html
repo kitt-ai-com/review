@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { width: 100%; min-width: 320px; font-family: 'Malgun Gothic', sans-serif; background: #f5f5f5; }
+
+    .header { background: #2c3e50; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; }
+    .header-left h1 { font-size: 15px; font-weight: 600; }
+    .header-left p { font-size: 11px; color: #95a5a6; margin-top: 3px; }
+    .header-right { font-size: 9px; color: #7f8c8d; text-align: right; line-height: 1.4; }
+
+    .section { background: #fff; margin: 8px; border-radius: 8px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .section-title { font-size: 12px; font-weight: 700; color: #2c3e50; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 6px; }
+
+    .row { display: flex; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .row label { font-size: 11px; color: #555; min-width: 65px; flex-shrink: 0; }
+    .row input, .row select, .row textarea { flex: 1; padding: 7px 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 12px; outline: none; }
+    .row input:focus, .row select:focus, .row textarea:focus { border-color: #3498db; }
+    .row textarea { height: 60px; resize: vertical; font-family: inherit; }
+
+    .row-inline { display: flex; gap: 6px; align-items: center; }
+    .row-inline input { width: 70px; text-align: center; }
+    .row-inline span { font-size: 11px; color: #777; }
+
+    .btn { padding: 9px 16px; border: none; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .btn-sm { padding: 5px 10px; font-size: 11px; }
+    .btn-primary { background: #3498db; color: #fff; }
+    .btn-primary:hover { background: #2980b9; }
+    .btn-success { background: #27ae60; color: #fff; }
+    .btn-success:hover { background: #229954; }
+    .btn-danger { background: #e74c3c; color: #fff; }
+    .btn-danger:hover { background: #c0392b; }
+    .btn-secondary { background: #95a5a6; color: #fff; }
+    .btn-secondary:hover { background: #7f8c8d; }
+    .btn-outline { background: transparent; border: 1px solid #ddd; color: #555; }
+    .btn-outline:hover { background: #f0f0f0; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-group { display: flex; gap: 6px; margin-top: 10px; }
+
+    .status { margin-top: 10px; padding: 10px; background: #f8f9fa; border-radius: 6px; font-size: 11px; color: #555; max-height: 150px; overflow-y: auto; display: none; }
+    .status.active { display: block; }
+    .status .log { margin-bottom: 3px; }
+    .status .success { color: #27ae60; }
+    .status .fail { color: #e74c3c; }
+    .status .info { color: #3498db; }
+
+    .progress-bar { width: 100%; height: 6px; background: #eee; border-radius: 3px; margin-top: 8px; display: none; }
+    .progress-bar.active { display: block; }
+    .progress-bar .fill { height: 100%; background: #27ae60; border-radius: 3px; transition: width 0.3s; width: 0%; }
+
+    .saved-badge { font-size: 10px; color: #27ae60; margin-left: 5px; }
+
+    .tabs { display: flex; border-bottom: 2px solid #eee; margin-bottom: 10px; }
+    .tab { flex: 1; text-align: center; padding: 8px; font-size: 12px; cursor: pointer; color: #999; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+    .tab.active { color: #2c3e50; font-weight: 700; border-bottom-color: #3498db; }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* 계정 목록 */
+    .account-list { margin-bottom: 10px; }
+    .account-item { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; background: #f8f9fa; border-radius: 5px; margin-bottom: 4px; cursor: pointer; border: 1px solid transparent; transition: all 0.15s; }
+    .account-item:hover { background: #eaf2f8; border-color: #3498db; }
+    .account-item.selected { background: #d4efdf; border-color: #27ae60; }
+    .account-info { font-size: 11px; }
+    .account-info .name { font-weight: 600; color: #2c3e50; }
+    .account-info .detail { color: #888; font-size: 10px; margin-top: 2px; }
+    .account-actions { display: flex; gap: 4px; }
+    .account-actions button { padding: 3px 6px; font-size: 9px; border: 1px solid #ddd; background: #fff; border-radius: 3px; cursor: pointer; }
+    .account-actions button:hover { background: #eee; }
+    .account-actions .del-btn:hover { background: #fde; border-color: #e74c3c; color: #e74c3c; }
+
+    .login-status { font-size: 10px; padding: 4px 8px; border-radius: 10px; margin-left: 8px; }
+    .login-status.online { background: #d4efdf; color: #27ae60; }
+    .login-status.offline { background: #fde; color: #e74c3c; }
+
+    .empty-msg { text-align: center; color: #aaa; font-size: 11px; padding: 12px; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <h1>플렉스지 리뷰 등록기</h1>
+    <p>flexg 쇼핑몰 리뷰 자동 등록</p>
+  </div>
+  <div class="header-right">
+    <span style="font-size:9px;color:#7f8c8d;">v1.0.0<br>&copy; kitt.ai inc.</span>
+  </div>
+</div>
+
+<!-- 계정 관리 -->
+<div class="section">
+  <div class="section-title">
+    계정 관리
+    <span class="login-status offline" id="loginStatusBadge">미연결</span>
+  </div>
+
+  <!-- 저장된 계정 목록 -->
+  <div class="account-list" id="accountList">
+    <div class="empty-msg" id="emptyAccountMsg">저장된 계정이 없습니다</div>
+  </div>
+
+  <!-- 계정 추가 토글 -->
+  <div style="margin-bottom:8px;">
+    <span id="toggleFormBtn" style="font-size:11px; color:#3498db; cursor:pointer;">▶ 새 계정 추가</span>
+  </div>
+  <div id="accountFormArea" style="display:none;">
+    <div class="row">
+      <label>사이트명</label>
+      <input type="text" id="siteName" placeholder="예: 하모아">
+    </div>
+    <div class="row">
+      <label>로그인 URL</label>
+      <input type="text" id="loginUrl" value="https://flexgate.co.kr/Mypage/Login">
+    </div>
+    <div class="row">
+      <label>사이트 ID</label>
+      <input type="text" id="siteId" placeholder="예: hamoa2115">
+    </div>
+    <div class="row">
+      <label>아이디</label>
+      <input type="text" id="userId" placeholder="로그인 ID">
+    </div>
+    <div class="row">
+      <label>비밀번호</label>
+      <input type="password" id="password" placeholder="로그인 PW">
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-secondary btn-sm" id="btnSaveAccount">계정 저장</button>
+      <span class="saved-badge" id="savedBadge" style="display:none">저장됨</span>
+    </div>
+  </div>
+
+  <div class="btn-group" style="margin-top:8px;">
+    <button class="btn btn-primary btn-sm" id="btnLogin">수동 로그인</button>
+  </div>
+</div>
+
+<!-- 상품/리뷰 설정 -->
+<div class="section">
+  <div class="section-title">리뷰 설정</div>
+  <div class="row">
+    <label>쇼핑몰 URL</label>
+    <input type="text" id="shopUrl" placeholder="예: https://www.hamoa.co.kr" value="https://www.hamoa.co.kr">
+  </div>
+  <div class="row">
+    <label>상품코드</label>
+    <input type="text" id="productCode" placeholder="예: SHA59200332">
+  </div>
+  <div class="row">
+    <label>상품명</label>
+    <input type="text" id="productName" placeholder="예: 돼지국밥">
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="auto">자동 생성</div>
+    <div class="tab" data-tab="manual">직접 입력</div>
+  </div>
+
+  <div class="tab-content active" id="tab-auto">
+    <div class="row">
+      <label>등록 수</label>
+      <div class="row-inline">
+        <input type="number" id="reviewCount" value="10" min="1" max="100">
+        <span>개</span>
+      </div>
+    </div>
+    <div class="row">
+      <label>날짜 범위</label>
+      <div class="row-inline">
+        <input type="date" id="dateFrom" value="2026-02-01">
+        <span>~</span>
+        <input type="date" id="dateTo" value="2026-04-08">
+      </div>
+    </div>
+    <div class="row">
+      <label>별점</label>
+      <div class="row-inline">
+        <select id="ratingMode">
+          <option value="mix">5점 기본 + 4점 혼합</option>
+          <option value="all5">전부 5점</option>
+          <option value="all4">전부 4점</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <label>4점 간격</label>
+      <div class="row-inline">
+        <input type="number" id="fourStarInterval" value="12" min="5" max="30">
+        <span>개마다</span>
+      </div>
+    </div>
+    <div class="row">
+      <label>키워드</label>
+      <input type="text" id="keywords" placeholder="제품명 키워드 (쉼표 구분)">
+    </div>
+  </div>
+
+  <div class="tab-content" id="tab-manual">
+    <div class="row">
+      <label>리뷰 내용</label>
+      <textarea id="manualReviews" placeholder="리뷰를 한줄에 하나씩 입력&#10;---로 구분하면 줄바꿈 포함 리뷰&#10;&#10;예:&#10;맛있어요 추천합니다&#10;---&#10;국물이 진하고 맛있어요.&#10;재구매 의사 있습니다.&#10;---"></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- 실행 -->
+<div class="section">
+  <div class="btn-group">
+    <button class="btn btn-success" id="btnStart" style="flex:1">리뷰 등록 시작</button>
+    <button class="btn btn-danger" id="btnStop" disabled>중지</button>
+  </div>
+  <div class="progress-bar" id="progressBar">
+    <div class="fill" id="progressFill"></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+    <span style="font-size:11px;font-weight:600;color:#555;">등록 히스토리</span>
+    <button class="btn btn-sm btn-outline" id="btnClearLog" style="font-size:9px;padding:3px 8px;">초기화</button>
+  </div>
+  <div class="status active" id="statusLog" style="min-height:40px;"></div>
+</div>
+
+<script src="popup.js"></script>
+</body>
+</html>

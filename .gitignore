@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+review_images/
+reference_images/
+__pycache__/
+*.pyc
+/tmp/

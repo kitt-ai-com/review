@@ -1,0 +1,472 @@
+<html lang="ko"><head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="description" content="위드소프트 쇼핑몰">
+    <meta property="og:url" content="https://www.hamoa.co.kr">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="위드소프트 쇼핑몰-SNS판매 솔루션">
+    <meta property="og:description" content="카카오스토리, 블로그, 인스타그램 판매솔루션, 간편한 주문서 생성, 상품판매 가능">
+    <meta property="og:image" content="/contents/images/img/logo_sns.jpg">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:url" content="https://www.hamoa.co.kr">
+    <meta name="twitter:title" content="위드소프트 쇼핑몰-SNS판매 솔루션">
+    <meta name="twitter:description" content="카카오스토리, 블로그, 인스타그램 판매솔루션, 간편한 주문서 생성, 상품판매 가능">
+    <meta name="twitter:image" content="/contents/images/img/logo_sns.jpg">
+    <title>hamoa2115 | 하모아</title>
+   
+
+    <link rel="shortcut icon" href="https://spdy-flexg-ha.flexgate.co.kr/data/main_logo/hamoa2115/Group.png?v=2018052001">
+    <link rel="apple-touch-icon" href="https://spdy-flexg-ha.flexgate.co.kr/data/main_logo/hamoa2115/Group.png?v=2018052001">
+    <link rel="apple-touch-icon-precomposed" href="https://spdy-flexg-ha.flexgate.co.kr/data/main_logo/hamoa2115/Group.png?v=2018052001">
+
+
+    <link href="/common/base?v=FRPmLEeyjOYRQdXGZuUdUpmrS7e2CRObCaZ-OFmc3wA1" rel="stylesheet">
+
+    <link href="/common/plugin?v=7auHZXVigxLfSlefdwU9eI3Wl4bjq22ZFc7djkYhdeQ1" rel="stylesheet">
+
+
+
+    <script src="/common?v=PNDow0ONiyT_AiSwGsf9IdnHmn2IM6yFzN6Tlu6ox1E1"></script>
+
+    <script src="/commonDev?v=LsceCKGtg5bdlYbPzCsRqkbgKjV_5ptfC9XFlZr4w8E1"></script>
+
+
+
+    <script src="/contents/js/exif.js"></script>
+    <script type="text/javascript">
+
+        $(function () {
+
+            $("#files").change(function (e) {
+                fn_readURLMSIMGS($(this));
+            });
+
+        });
+
+        function starScoreEvent(score) {
+            $(".starScore").text("☆");
+            for (var i = 1; i <= score; i++) {
+                $("#starScore_" + i).text("★");
+            }
+
+            switch (score) {
+                case 1: $("#startext").text("나쁨"); break;
+                case 2: $("#startext").text("별로"); break;
+                case 3: $("#startext").text("보통"); break;
+                case 4: $("#startext").text("좋음"); break;
+                case 5: $("#startext").text("최고"); break;
+            }
+            $("#c_grade").val(score);
+
+        }
+
+        function popupListSet() { // 목록표시설정
+            var url = "/Promotion/pop_prod_srch?selectMultiple=N";
+            window.open(url, 'pop_prod_list_set', 'width=700, height=650, scrollbars= 0, toolbar=0, menubar=no');
+        };
+
+        function appendProc(mg_img, mg_code, mg_name) {
+            $('#mg_name').val(mg_name);
+            $('#mg_code').val(mg_code);
+            $('#divMgName').html(mg_name);
+
+        };
+
+        var files = {};
+        var num1 = 0;
+        var num2 = 0;
+        fn_readURLMSIMGS = function (input) {
+            if (input[0].files.length > 4) {
+                alert("파일은 최대 4개 까지 가능합니다.");
+                return false;
+            }
+
+            if ($(".imgs_wrap span").length + input[0].files.length > 4) {
+                alert("파일은 최대 4개 까지 가능합니다.");
+                return false;
+            }
+
+            if (input[0].files) {
+
+                //파일 선택이 여러개였을 시의 대응
+                for (var fileIndex = 0; fileIndex < input[0].files.length; fileIndex++) {
+
+                    var file = input[0].files[fileIndex];
+                    var fileNum = num1++;
+
+                    var reader = new FileReader();
+
+                    if (input[0].files[fileIndex].size > 10242880) {
+                        alert("파일사이즈는 개당 10MB를 초과할 수 없습니다.");
+                        return false;
+                    }
+
+                    files[fileNum] = file;
+
+                    $("#imgs_wrap_countChk").append('<span id="img_hide_' + fileNum + '"></span>');
+
+                    reader.onload = function (e) {
+
+                        var exif = EXIF.readFromBinaryFile(base64ToArrayBuffer(this.result));
+                        var html = ''
+                        var newidx = num2++;
+
+                        if (exif == false || exif.Orientation === undefined) {
+                            html = '<span class="image" id="img_id_' + newidx + '" onclick="deleteImageAction(this, ' + newidx + ')" style="position:relative;cursor:pointer;"><a class="remove" href="javascript:void deleteImageAction(this, ' + newidx + ');" style="position:absolute; right:3px; top:-60px; color:#fff; font-size:.75rem; background:#343a40; border-radius:50%; padding:0px 5px; z-index:1;">&times;</a><img class="img-responsive" src=' + e.target.result + ' data-file=' + file.name + ' title="삭제" style=" width:100px; height:100px; padding:5px;" /></span>'
+                        }
+                        switch (exif.Orientation) {
+                            case 1:
+                                html = '<span class="image" id="img_id_' + newidx + '" onclick="deleteImageAction(this, ' + newidx + ')" style="position:relative;cursor:pointer;"><a class="remove" href="javascript:void deleteImageAction(this, ' + newidx + ');" style="position:absolute; right:3px; top:-60px; color:#fff; font-size:.75rem; background:#343a40; border-radius:50%; padding:0px 5px; z-index:1;">&times;</a><img class="img-responsive" src=' + e.target.result + ' data-file=' + file.name + ' title="삭제" style="transform:rotate(0deg); width:100px; height:100px; padding:5px;" /></span>'
+                                break
+                            case 3:
+                                html = '<span class="image" id="img_id_' + newidx + '" onclick="deleteImageAction(this, ' + newidx + ')" style="position:relative;cursor:pointer;"><a class="remove" href="javascript:void deleteImageAction(this, ' + newidx + ');" style="position:absolute; right:3px; top:-60px; color:#fff; font-size:.75rem; background:#343a40; border-radius:50%; padding:0px 5px; z-index:1;">&times;</a><img class="img-responsive" src=' + e.target.result + ' data-file=' + file.name + ' title="삭제" style="transform:rotate(180deg); width:100px; height:100px; padding:5px;" /></span>'
+                                break
+                            case 6:
+                                html = '<span class="image" id="img_id_' + newidx + '" onclick="deleteImageAction(this, ' + newidx + ')" style="position:relative;cursor:pointer;"><a class="remove" href="javascript:void deleteImageAction(this, ' + newidx + ');" style="position:absolute; right:3px; top:-60px; color:#fff; font-size:.75rem; background:#343a40; border-radius:50%; padding:0px 5px; z-index:1;">&times;</a><img class="img-responsive" src=' + e.target.result + ' data-file=' + file.name + ' title="삭제" style="transform:rotate(90deg); width:100px; height:100px; padding:5px;" /></span>'
+                                break
+                            case 8:
+                                html = '<span class="image" id="img_id_' + newidx + '" onclick="deleteImageAction(this, ' + newidx + ')" style="position:relative;cursor:pointer;"><a class="remove" href="javascript:void deleteImageAction(this, ' + newidx + ');" style="position:absolute; right:3px; top:-60px; color:#fff; font-size:.75rem; background:#343a40; border-radius:50%; padding:0px 5px; z-index:1;">&times;</a><img class="img-responsive" src=' + e.target.result + ' data-file=' + file.name + ' title="삭제" style="transform:rotate(270deg); width:100px; height:100px; padding:5px;" /></span>'
+                                break
+                        }
+
+                        $(".imgs_wrap").append(html);
+
+                    }
+                    reader.readAsDataURL(file);
+                }
+            }
+        }
+
+        function base64ToArrayBuffer(base64) {
+            base64 = base64.replace(/^data\:([^\;]+)\;base64,/gmi, '');
+            var binaryString = atob(base64);
+            var len = binaryString.length;
+            var bytes = new Uint8Array(len);
+            for (var i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        var deletePrevImgIDX = new Array();
+        var deletePrevImgFilename = new Array();
+        function deleteImageAction(obj, idx, filename) {
+
+            var previd = $(obj).attr('id');
+
+            if (previd == "img_prev_id_" + idx) {
+                // 기존 이미지 삭제
+                deletePrevImgIDX.push(idx);
+                deletePrevImgFilename.push(filename);
+                obj.remove();
+            }
+            else {
+                // 추가 이미지 삭제
+                delete files[idx];
+
+                var img_id = "#img_id_" + idx;
+                $(img_id).remove();
+
+                var img_hide_id = "#img_hide_" + idx;
+                $(img_hide_id).remove();
+
+            }
+
+        }
+
+        function SaveReview(){
+
+            var mg_code = $.trim($('#mg_code').val());
+            var c_regdate = $.trim($('#c_regdate').val()).substring(0, 13); // 노출은 hh:mm으로 하고 등록은 hh까지만 한다;
+            var c_name = $.trim($('#c_name').val());
+            var c_grade = $.trim($('#c_grade').val());
+            var c_content = $.trim($('#c_content').val());
+            if (mg_code == "") {
+                alert('상품을 선택해 주세요');
+                return false;
+            }
+
+            if (c_regdate == '') {
+                alert('리뷰 등록일을 선택해 주세요');
+                $('#c_regdate').focus();
+                return false;
+            }
+
+            // 숫자 체크
+            var dateFormat = /^(\d{4})-(\d{2})-(\d{2}) (\d{2})$/;
+            if (!dateFormat.test(c_regdate)) {
+                alert('날짜 형식을 확인해주세요.');
+                $('#c_regdate').focus();
+                return false;
+            }
+            // 길이 체크
+            if (c_regdate.length != 13) {
+                alert('날짜 형식을 확인해주세요.');
+                $('#c_regdate').focus();
+                return false;
+            }
+
+            if (c_name == '') {
+                alert('리뷰 등록자를 입력해 주세요');
+                $('#c_name').focus();
+                return false;
+            }
+
+            if (Number(c_grade) == 0) {
+                alert('상품평가를 입력해 주세요');
+                $('#c_name').focus();
+                return false;
+            }
+
+            if (c_content == '') {
+                alert('리뷰 내용을 입력해 주세요');
+                $('#c_content').focus();
+                return false;
+            }
+
+            var totalfileSize = 0;
+
+            var formData = new FormData();
+            for (var i in files)
+            {
+                totalfileSize += files[i].size
+                formData.append('FileUpload',files[i]);
+            }
+
+            if (totalfileSize > 20971520) {
+                alert("파일의 총 크기가 20MB를 초과할 수 없습니다.");
+                return false;
+            }
+
+            var params = {};
+
+            params.mg_code = mg_code;
+            params.c_name = c_name;
+            params.c_content = c_content;
+            params.c_grade = c_grade;
+            params.c_regdate = c_regdate;
+
+            formData.append("data", JSON.stringify(params));
+            $('#__overlay_progress__').show();
+            $('#__block_overlay_progress__').show();
+            $.ajax({
+                type: "POST",
+                url: '/Good/GoodAdminReviewInsert',
+                cache: false,
+                contentType: false,
+                processData: false,
+                timeout: 180000,
+                data: formData,
+                dataType: 'json',
+                contentType: false,
+                processData: false,
+                success: function (data, status, xhr) {
+                    $('#__overlay_progress__').hide();
+                    $('#__block_overlay_progress__').hide();
+                    if (confirm('등록되었습니다.\n작성된 이용후기를 확인 하시겠습니까??')) {
+                        var url = "https://www.hamoa.co.kr/Goods/Detail";
+                        url = url + "/" + params.mg_code + "?tabtype=review";
+
+                        window.open(url, '_blank');
+                        opener.parent.location.reload();
+                    }
+                    else {
+                        opener.parent.location.reload();
+                        window.close()
+                    }
+                },
+                error: function (xhr, status, error) {
+                    alert('처리중 오류가 발생하였습니다.');
+                }
+            });
+        }
+
+    </script>
+
+
+</head>
+<body>
+    <div id="popup">
+        <!-- 콘텐츠 -->
+        
+<div class="pop_Wrap pop_add_review">
+    <div class="pop_Head">
+        <div class="pop_Hbox arrayline4">
+            <div class="arrayline pop_H_imgtitle">
+                <img src="/contents/images/icon/pop_upicon.png">
+                <p class="title gap_10m">
+                    이용후기 수기 등록
+                </p>
+            </div>
+        </div>
+    </div>
+    <div class="pop_Body2">
+        <ul>
+            <li>· 리뷰 등록일의 분과 초는 임의로 시스템에서 할당됩니다.</li>
+            <li>· 이미지 사이즈는 가로는 600px / 세로는 비율 처리합니다.</li>
+            <li>· 사진은 20Mb 이하의 JPG, PNG 파일만 가능하며 최대 4장까지 등록하실 수 있습니다.</li>
+        </ul>
+        <div class="pop_Body_cnt gap_19m">
+            <div class="pop_list">
+                <div class="arrayline">
+                    <p class="arrayline title">
+                        <img src="/contents/images/icon/mustcheck.png" class="mark_check gap_14m" alt="필수">
+                        상품선택
+                    </p>
+                    <a href="javascript:void popupListSet();" class="btn_GS_7b Btn">상품 검색 &gt;</a>
+                    <div id="divMgName" class="gap_10m">
+                    </div>
+                    <input type="hidden" id="mg_code" value="">
+                    <input type="hidden" id="mg_name" value="">
+                </div>
+                <div class="arrayline">
+                    <p class="arrayline title">
+                        <img src="/contents/images/icon/mustcheck.png" class="mark_check gap_14m" alt="필수">
+                        리뷰 등록일
+                    </p>
+                    <div>
+                        <input type="text" class="bs_4 basic_input " id="c_regdate" placeholder="리뷰 등록일을 입력하세요" value="" data-ride="datectl" data-datepicker="true" data-timepicker="true" data-format="Y-m-d H:i" readonly="readonly">
+                    </div>
+                </div>
+                <div class="arrayline">
+                    <p class="arrayline title">
+                        <img src="/contents/images/icon/mustcheck.png" class="mark_check gap_14m" alt="필수">
+                        등록자
+                    </p>
+                    <div>
+                        <input type="text" class="bs_4 basic_input " id="c_name" placeholder="등록자 이름을 입력하세요" value="">
+                    </div>
+                </div>
+                <div class="arrayline">
+                    <p class="title name">사진 업로드</p>
+                    <div class="file_search">
+                        <div class="file_search_input" style="margin-left:0px; height:auto">
+                            <input type="button" value="파일 선택" class="btn_GS_7b Btn gap_13m" id="reviewfilesearch">
+                            <input type="file" class="file_search_hidden" id="files" name="files" accept=".jpg,.gif,.png,.jpeg,.bmp" multiple="">
+                            <div id="imgs_wrap_countChk" style="display:none;">
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+                <div class="imgs_wrap" style="margin-left:120px;margin-bottom:10px;margin-top:15px;">
+
+                </div>
+                <div class="arrayline">
+                    <p class="arrayline title">
+                        <img src="/contents/images/icon/mustcheck.png" class="mark_check gap_14m" alt="필수">
+                        상품평가
+                    </p>
+                    <div>
+                        <span class="starScore" id="starScore_1" style="font-size:20px; cursor:pointer;" onclick="starScoreEvent(1);">☆</span>
+                        <span class="starScore" id="starScore_2" style="font-size:20px; cursor:pointer;" onclick="starScoreEvent(2);">☆</span>
+                        <span class="starScore" id="starScore_3" style="font-size:20px; cursor:pointer;" onclick="starScoreEvent(3);">☆</span>
+                        <span class="starScore" id="starScore_4" style="font-size:20px; cursor:pointer;" onclick="starScoreEvent(4);">☆</span>
+                        <span class="starScore" id="starScore_5" style="font-size:20px; cursor:pointer;" onclick="starScoreEvent(5);">☆</span>
+                        <span id="startext"></span>
+                        <input id="c_grade" type="hidden">
+                    </div>
+                </div>
+                <div class="arrayline align_items_end">
+                    <p class="arrayline title">
+                        <img src="/contents/images/icon/mustcheck.png" class="mark_check gap_14m" alt="필수">
+                        내용
+                    </p>
+                    <div>
+                        <textarea class="textareabox textarea" title="메시지 입력" placeholder="리뷰 내용을 입력해 주세요" id="c_content" style="height:250px;width:300px;"></textarea>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <div class="pop_Footer2">
+        <button type="button" class="btn_GB_a2 Btn" onclick="javascript:self.close();">취소</button>
+        <button type="button" class="btn_GB_59 Btn gap_13m" onclick="javascript:SaveReview();">적용</button>
+    </div>
+</div>
+
+
+
+
+        <!--// 콘텐츠 -->
+    </div>
+    <!-- templete-wrapper -->
+    <!-- // templete-wrapper -->
+    <!-- 블록 all -->
+    <div class="layer_bg_allblock" id="blockAllLayer" style="display:none"></div>
+    <!--//블록 all -->
+    <!-- 로딩 블록-->
+    <div class="layer_wrap_loading" style="display:none">
+        <div id="loading" class="layer_cnt loading">
+            <span class="loading_info" id="loadingMsg"></span>
+            <p class="loading_img"><img src="/contents/images/common/loading.gif" alt="로딩중입니다."></p>
+        </div>
+        <div class="layer_bg"></div>
+    </div>
+    <!-- // 로딩 블록-->
+
+
+    <div class="loading-overlay" style="display:none;" id="__overlay_progress__">
+        <div class="loading-backdrop"></div>
+        <div class="loader">
+            <div class="bar bar1"></div>
+            <div class="bar bar2"></div>
+            <div class="bar bar3"></div>
+            <div class="bar bar4"></div>
+            <div class="bar bar5"></div>
+            <div class="bar bar6"></div>
+        </div>
+    </div>
+
+    <div class="loading-overlay" style="display:none;" id="__block_overlay_progress__">
+    </div>
+
+    <script type="text/javascript">
+        $(function () {
+            // 날짜 관련 컴포넌트 연결
+            $(".calendar").datepicker();
+            // 셀렉트 박스 컴포넌트 연결
+            //$('select').selectBox();
+            // 숫자 타입 컴포넌트 연결
+            //$('input.weed-krw').on('focus', focusInKrw);
+            //$('input.weed-krw').on('blur', focusOutKrw);
+            //$('input.weed-krw').on('keydown', onlyNumber);
+            $(document).on('focus', 'input.weed-krw', focusInKrw);
+            $(document).on('blur', 'input.weed-krw', focusOutKrw);
+            $(document).on('keydown', 'input.weed-krw', onlyNumber);
+
+            $(document).on('keydown', 'input.weed-number', onlyNumber);
+
+            $('input.weed-no').on('focus', focusInKrw);
+            $('input.weed-no').on('keydown', onlyNumber);
+
+            // 블록 처리
+            $(document).on('click', '.blockall', function () {
+                setBlockButtons();
+            });
+
+            // DateTimePicker
+            if ($(".time-picker").length) {
+                $(".time-picker").datetimepicker({
+                    timepicker: false,
+                    lang: 'kr',
+                    format: 'Y-m-d',
+                    scrollMonth: false,
+                    scrollInput: false
+                });
+            }
+
+            //날짜 포멧 통일
+            $(document).on('focus', '.time-picker', setDateFormat);
+            $(document).on('blur', '.time-picker', setDateFormat);
+            $(document).on('keydown', '.time-picker', setDateFormat);
+        });
+
+    </script>
+
+
+
+
+<div class="xdsoft_datetimepicker xdsoft_noselect xdsoft_"><div class="xdsoft_datepicker active"><div class="xdsoft_mounthpicker"><button type="button" class="xdsoft_prev" style="visibility: visible;"></button><button type="button" class="xdsoft_today_button" style="visibility: visible;"></button><div class="xdsoft_label xdsoft_month"><span>4월</span><div class="xdsoft_select xdsoft_monthselect xdsoft_scroller_box"><div style="margin-top: 0px;"><div class="xdsoft_option " data-value="0">1월</div><div class="xdsoft_option " data-value="1">2월</div><div class="xdsoft_option " data-value="2">3월</div><div class="xdsoft_option xdsoft_current" data-value="3">4월</div><div class="xdsoft_option " data-value="4">5월</div><div class="xdsoft_option " data-value="5">6월</div><div class="xdsoft_option " data-value="6">7월</div><div class="xdsoft_option " data-value="7">8월</div><div class="xdsoft_option " data-value="8">9월</div><div class="xdsoft_option " data-value="9">10월</div><div class="xdsoft_option " data-value="10">11월</div><div class="xdsoft_option " data-value="11">12월</div></div><div class="xdsoft_scrollbar"><div class="xdsoft_scroller" style="display: block; height: 10px; margin-top: 0px;"></div></div></div><i></i></div><div class="xdsoft_label xdsoft_year"><span>2026</span><div class="xdsoft_select xdsoft_yearselect xdsoft_scroller_box"><div style="margin-top: 0px;"><div class="xdsoft_option " data-value="1950">1950</div><div class="xdsoft_option " data-value="1951">1951</div><div class="xdsoft_option " data-value="1952">1952</div><div class="xdsoft_option " data-value="1953">1953</div><div class="xdsoft_option " data-value="1954">1954</div><div class="xdsoft_option " data-value="1955">1955</div><div class="xdsoft_option " data-value="1956">1956</div><div class="xdsoft_option " data-value="1957">1957</div><div class="xdsoft_option " data-value="1958">1958</div><div class="xdsoft_option " data-value="1959">1959</div><div class="xdsoft_option " data-value="1960">1960</div><div class="xdsoft_option " data-value="1961">1961</div><div class="xdsoft_option " data-value="1962">1962</div><div class="xdsoft_option " data-value="1963">1963</div><div class="xdsoft_option " data-value="1964">1964</div><div class="xdsoft_option " data-value="1965">1965</div><div class="xdsoft_option " data-value="1966">1966</div><div class="xdsoft_option " data-value="1967">1967</div><div class="xdsoft_option " data-value="1968">1968</div><div class="xdsoft_option " data-value="1969">1969</div><div class="xdsoft_option " data-value="1970">1970</div><div class="xdsoft_option " data-value="1971">1971</div><div class="xdsoft_option " data-value="1972">1972</div><div class="xdsoft_option " data-value="1973">1973</div><div class="xdsoft_option " data-value="1974">1974</div><div class="xdsoft_option " data-value="1975">1975</div><div class="xdsoft_option " data-value="1976">1976</div><div class="xdsoft_option " data-value="1977">1977</div><div class="xdsoft_option " data-value="1978">1978</div><div class="xdsoft_option " data-value="1979">1979</div><div class="xdsoft_option " data-value="1980">1980</div><div class="xdsoft_option " data-value="1981">1981</div><div class="xdsoft_option " data-value="1982">1982</div><div class="xdsoft_option " data-value="1983">1983</div><div class="xdsoft_option " data-value="1984">1984</div><div class="xdsoft_option " data-value="1985">1985</div><div class="xdsoft_option " data-value="1986">1986</div><div class="xdsoft_option " data-value="1987">1987</div><div class="xdsoft_option " data-value="1988">1988</div><div class="xdsoft_option " data-value="1989">1989</div><div class="xdsoft_option " data-value="1990">1990</div><div class="xdsoft_option " data-value="1991">1991</div><div class="xdsoft_option " data-value="1992">1992</div><div class="xdsoft_option " data-value="1993">1993</div><div class="xdsoft_option " data-value="1994">1994</div><div class="xdsoft_option " data-value="1995">1995</div><div class="xdsoft_option " data-value="1996">1996</div><div class="xdsoft_option " data-value="1997">1997</div><div class="xdsoft_option " data-value="1998">1998</div><div class="xdsoft_option " data-value="1999">1999</div><div class="xdsoft_option " data-value="2000">2000</div><div class="xdsoft_option " data-value="2001">2001</div><div class="xdsoft_option " data-value="2002">2002</div><div class="xdsoft_option " data-value="2003">2003</div><div class="xdsoft_option " data-value="2004">2004</div><div class="xdsoft_option " data-value="2005">2005</div><div class="xdsoft_option " data-value="2006">2006</div><div class="xdsoft_option " data-value="2007">2007</div><div class="xdsoft_option " data-value="2008">2008</div><div class="xdsoft_option " data-value="2009">2009</div><div class="xdsoft_option " data-value="2010">2010</div><div class="xdsoft_option " data-value="2011">2011</div><div class="xdsoft_option " data-value="2012">2012</div><div class="xdsoft_option " data-value="2013">2013</div><div class="xdsoft_option " data-value="2014">2014</div><div class="xdsoft_option " data-value="2015">2015</div><div class="xdsoft_option " data-value="2016">2016</div><div class="xdsoft_option " data-value="2017">2017</div><div class="xdsoft_option " data-value="2018">2018</div><div class="xdsoft_option " data-value="2019">2019</div><div class="xdsoft_option " data-value="2020">2020</div><div class="xdsoft_option " data-value="2021">2021</div><div class="xdsoft_option " data-value="2022">2022</div><div class="xdsoft_option " data-value="2023">2023</div><div class="xdsoft_option " data-value="2024">2024</div><div class="xdsoft_option " data-value="2025">2025</div><div class="xdsoft_option xdsoft_current" data-value="2026">2026</div><div class="xdsoft_option " data-value="2027">2027</div><div class="xdsoft_option " data-value="2028">2028</div><div class="xdsoft_option " data-value="2029">2029</div><div class="xdsoft_option " data-value="2030">2030</div><div class="xdsoft_option " data-value="2031">2031</div><div class="xdsoft_option " data-value="2032">2032</div><div class="xdsoft_option " data-value="2033">2033</div><div class="xdsoft_option " data-value="2034">2034</div><div class="xdsoft_option " data-value="2035">2035</div><div class="xdsoft_option " data-value="2036">2036</div><div class="xdsoft_option " data-value="2037">2037</div><div class="xdsoft_option " data-value="2038">2038</div><div class="xdsoft_option " data-value="2039">2039</div><div class="xdsoft_option " data-value="2040">2040</div><div class="xdsoft_option " data-value="2041">2041</div><div class="xdsoft_option " data-value="2042">2042</div><div class="xdsoft_option " data-value="2043">2043</div><div class="xdsoft_option " data-value="2044">2044</div><div class="xdsoft_option " data-value="2045">2045</div><div class="xdsoft_option " data-value="2046">2046</div><div class="xdsoft_option " data-value="2047">2047</div><div class="xdsoft_option " data-value="2048">2048</div><div class="xdsoft_option " data-value="2049">2049</div><div class="xdsoft_option " data-value="2050">2050</div></div><div class="xdsoft_scrollbar"><div class="xdsoft_scroller" style="display: block; height: 10px; margin-top: 0px;"></div></div></div><i></i></div><button type="button" class="xdsoft_next" style="visibility: visible;"></button></div><div class="xdsoft_calendar"><table><thead><tr><th>일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th>토</th></tr></thead><tbody><tr><td data-date="29" data-month="2" data-year="2026" class="xdsoft_date xdsoft_day_of_week0 xdsoft_date xdsoft_other_month xdsoft_weekend" title=""><div>29</div></td><td data-date="30" data-month="2" data-year="2026" class="xdsoft_date xdsoft_day_of_week1 xdsoft_date xdsoft_other_month" title=""><div>30</div></td><td data-date="31" data-month="2" data-year="2026" class="xdsoft_date xdsoft_day_of_week2 xdsoft_date xdsoft_other_month" title=""><div>31</div></td><td data-date="1" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week3 xdsoft_date" title=""><div>1</div></td><td data-date="2" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week4 xdsoft_date" title=""><div>2</div></td><td data-date="3" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week5 xdsoft_date" title=""><div>3</div></td><td data-date="4" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week6 xdsoft_date xdsoft_weekend" title=""><div>4</div></td></tr><tr><td data-date="5" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week0 xdsoft_date xdsoft_weekend" title=""><div>5</div></td><td data-date="6" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week1 xdsoft_date" title=""><div>6</div></td><td data-date="7" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week2 xdsoft_date" title=""><div>7</div></td><td data-date="8" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week3 xdsoft_date" title=""><div>8</div></td><td data-date="9" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week4 xdsoft_date xdsoft_current xdsoft_today" title=""><div>9</div></td><td data-date="10" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week5 xdsoft_date" title=""><div>10</div></td><td data-date="11" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week6 xdsoft_date xdsoft_weekend" title=""><div>11</div></td></tr><tr><td data-date="12" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week0 xdsoft_date xdsoft_weekend" title=""><div>12</div></td><td data-date="13" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week1 xdsoft_date" title=""><div>13</div></td><td data-date="14" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week2 xdsoft_date" title=""><div>14</div></td><td data-date="15" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week3 xdsoft_date" title=""><div>15</div></td><td data-date="16" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week4 xdsoft_date" title=""><div>16</div></td><td data-date="17" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week5 xdsoft_date" title=""><div>17</div></td><td data-date="18" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week6 xdsoft_date xdsoft_weekend" title=""><div>18</div></td></tr><tr><td data-date="19" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week0 xdsoft_date xdsoft_weekend" title=""><div>19</div></td><td data-date="20" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week1 xdsoft_date" title=""><div>20</div></td><td data-date="21" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week2 xdsoft_date" title=""><div>21</div></td><td data-date="22" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week3 xdsoft_date" title=""><div>22</div></td><td data-date="23" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week4 xdsoft_date" title=""><div>23</div></td><td data-date="24" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week5 xdsoft_date" title=""><div>24</div></td><td data-date="25" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week6 xdsoft_date xdsoft_weekend" title=""><div>25</div></td></tr><tr><td data-date="26" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week0 xdsoft_date xdsoft_weekend" title=""><div>26</div></td><td data-date="27" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week1 xdsoft_date" title=""><div>27</div></td><td data-date="28" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week2 xdsoft_date" title=""><div>28</div></td><td data-date="29" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week3 xdsoft_date" title=""><div>29</div></td><td data-date="30" data-month="3" data-year="2026" class="xdsoft_date xdsoft_day_of_week4 xdsoft_date" title=""><div>30</div></td><td data-date="1" data-month="4" data-year="2026" class="xdsoft_date xdsoft_day_of_week5 xdsoft_date xdsoft_other_month" title=""><div>1</div></td><td data-date="2" data-month="4" data-year="2026" class="xdsoft_date xdsoft_day_of_week6 xdsoft_date xdsoft_other_month xdsoft_weekend" title=""><div>2</div></td></tr></tbody></table></div><button type="button" class="xdsoft_save_selected blue-gradient-button" style="display: none;">Save Selected</button></div><div class="xdsoft_timepicker active"><button type="button" class="xdsoft_prev"></button><div class="xdsoft_time_box xdsoft_scroller_box"><div class="xdsoft_time_variant" style="margin-top: 0px;"><div class="xdsoft_time " data-hour="0" data-minute="0">00:00</div><div class="xdsoft_time " data-hour="1" data-minute="0">01:00</div><div class="xdsoft_time " data-hour="2" data-minute="0">02:00</div><div class="xdsoft_time " data-hour="3" data-minute="0">03:00</div><div class="xdsoft_time " data-hour="4" data-minute="0">04:00</div><div class="xdsoft_time " data-hour="5" data-minute="0">05:00</div><div class="xdsoft_time " data-hour="6" data-minute="0">06:00</div><div class="xdsoft_time " data-hour="7" data-minute="0">07:00</div><div class="xdsoft_time " data-hour="8" data-minute="0">08:00</div><div class="xdsoft_time " data-hour="9" data-minute="0">09:00</div><div class="xdsoft_time " data-hour="10" data-minute="0">10:00</div><div class="xdsoft_time " data-hour="11" data-minute="0">11:00</div><div class="xdsoft_time xdsoft_current" data-hour="12" data-minute="0">12:00</div><div class="xdsoft_time " data-hour="13" data-minute="0">13:00</div><div class="xdsoft_time " data-hour="14" data-minute="0">14:00</div><div class="xdsoft_time " data-hour="15" data-minute="0">15:00</div><div class="xdsoft_time " data-hour="16" data-minute="0">16:00</div><div class="xdsoft_time " data-hour="17" data-minute="0">17:00</div><div class="xdsoft_time " data-hour="18" data-minute="0">18:00</div><div class="xdsoft_time " data-hour="19" data-minute="0">19:00</div><div class="xdsoft_time " data-hour="20" data-minute="0">20:00</div><div class="xdsoft_time " data-hour="21" data-minute="0">21:00</div><div class="xdsoft_time " data-hour="22" data-minute="0">22:00</div><div class="xdsoft_time " data-hour="23" data-minute="0">23:00</div></div><div class="xdsoft_scrollbar"><div class="xdsoft_scroller" style="display: block; height: 10px; margin-top: 0px;"></div></div></div><button type="button" class="xdsoft_next"></button></div></div></body></html>
