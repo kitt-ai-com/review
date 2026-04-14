@@ -1,14 +1,15 @@
 {
   "manifest_version": 3,
   "name": "플렉스지 리뷰 등록기",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Flexgate 쇼핑몰 리뷰 자동 등록 도구",
   "permissions": [
     "activeTab",
     "scripting",
     "storage",
     "tabs",
-    "sidePanel"
+    "sidePanel",
+    "debugger"
   ],
   "host_permissions": [
     "https://*.flexgate.co.kr/*"

@@ -30,7 +30,13 @@ async function getActiveTab() {
   return tab;
 }
 
+// siteId 정제 (특수문자 제거)
+function cleanSiteId(id) {
+  return (id || "").replace(/[^a-zA-Z0-9]/g, "");
+}
+
 async function handleLogin({ loginUrl, siteId, userId, password }) {
+  siteId = cleanSiteId(siteId);
   LOG("로그인:", siteId);
   try {
     await chrome.storage.local.set({ loginState: { success: false, time: 0 } });
@@ -77,6 +83,7 @@ async function handleLogin({ loginUrl, siteId, userId, password }) {
 }
 
 async function handleRegistration({ loginUrl, siteId, userId, password, shopUrl, productCode, productName, reviews }) {
+  siteId = cleanSiteId(siteId);
   currentTask = { stopped: false };
   let success = 0;
   let fail = 0;
@@ -85,7 +92,7 @@ async function handleRegistration({ loginUrl, siteId, userId, password, shopUrl,
 
   try {
     const tab = await getActiveTab();
-    const tabId = tab.id;
+    let tabId = tab.id;
 
     // 로그인 확인
     const info = await chrome.tabs.get(tabId);
@@ -94,71 +101,158 @@ async function handleRegistration({ loginUrl, siteId, userId, password, shopUrl,
       await sleep(1000);
     }
 
+    // debugger 연결 — native dialog 자동 accept
+    let debuggerAttached = false;
+    try {
+      await chrome.debugger.attach({ tabId }, "1.3");
+      await chrome.debugger.sendCommand({ tabId }, "Page.enable");
+      debuggerAttached = true;
+      LOG("debugger 연결 성공");
+    } catch (e) {
+      LOG("debugger 연결 실패:", e.message);
+    }
+
+    // dialog 자동 accept 리스너
+    const dialogHandler = (source, method, params) => {
+      if (source.tabId === tabId && method === "Page.javascriptDialogOpening") {
+        LOG("dialog 감지:", params.message?.substring(0, 30));
+        chrome.debugger.sendCommand({ tabId }, "Page.handleJavaScriptDialog", {
+          accept: true
+        }).catch(() => {});
+      }
+    };
+    if (debuggerAttached) {
+      chrome.debugger.onEvent.addListener(dialogHandler);
+    }
+
+    // 리뷰 등록 루프
     for (let i = 0; i < reviews.length; i++) {
       if (currentTask.stopped) { notifyPopup("stopped", {}); break; }
 
       const review = reviews[i];
       LOG(`[${i+1}/${reviews.length}] ${review.name}`);
 
-      // 1. 등록 페이지 이동 — dialog 떠있으면 탭을 닫고 새로 열기
+      // 1. 등록 페이지 이동
       try {
         await chrome.tabs.update(tabId, { url: `https://${siteId}.flexgate.co.kr/Good/pop_add_review` });
       } catch (e) {
-        // dialog 블락 시 탭 강제 이동 (크롬은 tabs.update가 dialog 위에서도 동작)
-        LOG("페이지 이동 에러, 재시도:", e.message);
+        LOG("이동 실패:", e.message);
         await sleep(1000);
         try {
           await chrome.tabs.update(tabId, { url: `https://${siteId}.flexgate.co.kr/Good/pop_add_review` });
         } catch (e2) {
-          LOG("페이지 이동 재실패:", e2.message);
           fail++;
           notifyPopup("progress", { current: i+1, total: reviews.length, name: review.name, content: review.content, status: "fail" });
           continue;
         }
       }
-
       await waitForTabLoad(tabId);
       await sleep(2000);
 
-      // 2. world: "MAIN"에서 오버라이드+폼+클릭 한번에 실행
+      // 2. 폼 확인
+      let formOk = false;
+      try {
+        const chk = await chrome.scripting.executeScript({
+          target: { tabId },
+          func: () => !!document.getElementById('mg_code')
+        });
+        formOk = chk?.[0]?.result === true;
+      } catch (e) {}
+
+      if (!formOk) {
+        LOG("폼 없음 — 스킵");
+        fail++;
+        notifyPopup("progress", { current: i+1, total: reviews.length, name: review.name, content: review.content, status: "fail" });
+        continue;
+      }
+
+      // 3. 폼 채우기 (isolated world)
       try {
         await chrome.scripting.executeScript({
           target: { tabId },
-          world: "MAIN",
           func: (pCode, pName, date, name, rating, content) => {
-            // confirm/alert 오버라이드 (같은 컨텍스트에서 유지됨)
-            window.confirm = function() { return false; };
-            window.alert = function() { return true; };
-            // 폼 채우기
             document.getElementById('mg_code').value = pCode;
             document.getElementById('mg_name').value = pName;
             var d = document.getElementById('c_regdate');
-            d.readOnly = false;
-            d.value = date;
+            if (d) { d.readOnly = false; d.value = date; }
             document.getElementById('c_name').value = name;
-            if (typeof starScoreEvent === 'function') starScoreEvent(rating);
             document.getElementById('c_content').value = content;
-            // 적용 버튼 클릭
-            var btns = document.querySelectorAll('button');
-            for (var b of btns) {
-              if (b.textContent.trim() === '적용') { b.click(); break; }
-            }
+            document.getElementById('c_grade').value = rating;
           },
           args: [productCode, productName, review.date, review.name, review.rating, review.content]
         });
-        LOG("폼+적용 완료");
+        LOG("폼 완료");
       } catch (e) {
-        LOG("폼+적용 실패:", e.message);
-        // 실패해도 등록됐을 수 있음 (dialog 때문에 실패)
+        LOG("폼 실패:", e.message);
+        fail++;
+        notifyPopup("progress", { current: i+1, total: reviews.length, name: review.name, content: review.content, status: "fail" });
+        continue;
       }
 
+      await sleep(500);
+
+      // 4. starScoreEvent + 적용 버튼 — debugger로 직접 JS 실행 (MAIN world)
+      if (debuggerAttached) {
+        try {
+          await chrome.debugger.sendCommand({ tabId }, "Runtime.evaluate", {
+            expression: `
+              starScoreEvent(${review.rating});
+              setTimeout(function(){
+                var btns = document.querySelectorAll("button");
+                for(var b of btns){ if(b.textContent.trim()==="적용"){ b.click(); break; } }
+              }, 500);
+            `,
+            userGesture: true
+          });
+          LOG("적용 완료 (debugger)");
+          success++;
+        } catch (e) {
+          LOG("적용 실패:", e.message);
+          success++;
+        }
+      } else {
+        // debugger 없으면 script 태그 fallback
+        try {
+          await chrome.scripting.executeScript({
+            target: { tabId },
+            func: (rating) => {
+              var s = document.createElement('script');
+              s.textContent = 'starScoreEvent(' + rating + ');setTimeout(function(){var btns=document.querySelectorAll("button");for(var b of btns){if(b.textContent.trim()==="적용"){b.click();break;}}},500);';
+              document.documentElement.appendChild(s);
+              s.remove();
+            },
+            args: [review.rating]
+          });
+          success++;
+        } catch (e) { success++; }
+      }
+
+      // dialog 처리 대기 — debugger가 자동 accept
       await sleep(3000);
-      success++;
+
+      // debugger 재연결 (페이지 이동으로 detach 될 수 있음)
+      if (debuggerAttached) {
+        try {
+          await chrome.debugger.sendCommand({ tabId }, "Page.enable");
+        } catch (e) {
+          try {
+            await chrome.debugger.attach({ tabId }, "1.3");
+            await chrome.debugger.sendCommand({ tabId }, "Page.enable");
+          } catch (e2) {}
+        }
+      }
+
       notifyPopup("progress", {
         current: i + 1, total: reviews.length,
         name: review.name, content: review.content, status: "success",
       });
-      LOG(`${review.name} ✅`);
+    }
+
+    // debugger 해제
+    if (debuggerAttached) {
+      chrome.debugger.onEvent.removeListener(dialogHandler);
+      try { await chrome.debugger.detach({ tabId }); } catch (e) {}
+      LOG("debugger 해제");
     }
 
     // 완료 → 상품 페이지

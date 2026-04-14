@@ -88,7 +88,7 @@
     <p>flexg 쇼핑몰 리뷰 자동 등록</p>
   </div>
   <div class="header-right">
-    <span style="font-size:9px;color:#7f8c8d;">v1.0.0<br>&copy; kitt.ai inc.</span>
+    <span style="font-size:9px;color:#7f8c8d;">v1.1.0<br>&copy; kitt.ai inc.</span>
   </div>
 </div>
 
@@ -154,6 +154,11 @@
   <div class="row">
     <label>상품명</label>
     <input type="text" id="productName" placeholder="예: 돼지국밥">
+  </div>
+
+  <div style="margin:8px 0;">
+    <button class="btn btn-sm btn-outline" id="btnAnalyze" style="font-size:10px;">상품 분석</button>
+    <span id="traitResult" style="font-size:10px;color:#888;margin-left:6px;"></span>
   </div>
 
   <div class="tabs">
@@ -224,6 +229,7 @@
   <div class="status active" id="statusLog" style="min-height:40px;"></div>
 </div>
 
+<script src="review-engine.js"></script>
 <script src="popup.js"></script>
 </body>
 </html>

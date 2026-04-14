@@ -382,6 +382,14 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }, 500);
 
+  // 상품 분석 버튼
+  document.getElementById("btnAnalyze").addEventListener("click", () => {
+    const name = document.getElementById("productName").value;
+    const kw = document.getElementById("keywords").value;
+    const traits = analyzeProduct(name, kw);
+    document.getElementById("traitResult").textContent = traits.length > 0 ? "특성: " + traits.join(", ") : "특성 없음";
+  });
+
   // 히스토리 초기화
   document.getElementById("btnClearLog").addEventListener("click", (e) => {
     e.preventDefault();
@@ -499,7 +507,7 @@ async function startRegistration() {
     const ratingMode = document.getElementById("ratingMode").value;
     const fourStarInterval = parseInt(document.getElementById("fourStarInterval").value) || 12;
     const keywords = document.getElementById("keywords").value;
-    reviews = generateReviews(count, productName, dateFrom, dateTo, ratingMode, fourStarInterval, keywords);
+    reviews = generateSmartReviews(count, productName, dateFrom, dateTo, ratingMode, fourStarInterval, keywords);
   }
 
   // UI 상태
